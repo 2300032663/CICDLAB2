@@ -1,0 +1,28 @@
+- name: Create MySQL Secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: "{{ mysql_secret }}"
+      type: Opaque
+      data:
+        username: "{{ mysql_user | b64encode }}"
+        password: "{{ mysql_pass | b64encode }}"
+    kubeconfig: "{{ kubeconfig_path }}"
+
+- name: Render Kubernetes templates
+  template:
+    src: "{{ item }}"
+    dest: "build/k8s/{{ item | basename | regex_replace('.j2','') }}"
+  with_fileglob:
+    - "templates/k8s/*.yml.j2"
+
+- name: Apply all rendered manifests
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('file', item) }}"
+    kubeconfig: "{{ kubeconfig_path }}"
+  with_fileglob:
+    - "build/k8s/*.yml"

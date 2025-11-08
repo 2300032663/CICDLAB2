@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ app_name }}-mysql
+spec:
+  selector:
+    app: {{ app_name }}-mysql
+  ports:
+    - port: {{ mysql_port }}
+      targetPort: {{ mysql_port }}
+  clusterIP: None

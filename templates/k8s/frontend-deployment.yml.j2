@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ app_name }}-frontend
+  labels:
+    app: {{ app_name }}-frontend
+spec:
+  replicas: {{ frontend_replicas }}
+  selector:
+    matchLabels:
+      app: {{ app_name }}-frontend
+  template:
+    metadata:
+      labels:
+        app: {{ app_name }}-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ registry }}/{{ project }}-frontend:{{ frontend_image_tag }}"
+          ports:
+            - containerPort: {{ frontend_port }}
+          env:
+            - name: REACT_APP_BACKEND_URL
+              value: "http://{{ app_name }}-backend:{{ backend_port }}"

@@ -1,0 +1,7 @@
+- name: Deploy BloodBank Application on Kubernetes
+  hosts: local
+  gather_facts: false
+  vars_files:
+    - ../vars/env.yml
+  roles:
+    - deploy

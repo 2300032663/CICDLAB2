@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ app_name }}-backend
+  labels:
+    app: {{ app_name }}-backend
+spec:
+  replicas: {{ backend_replicas }}
+  selector:
+    matchLabels:
+      app: {{ app_name }}-backend
+  template:
+    metadata:
+      labels:
+        app: {{ app_name }}-backend
+    spec:
+      containers:
+        - name: backend
+          image: "{{ registry }}/{{ project }}-backend:{{ backend_image_tag }}"
+          ports:
+            - containerPort: {{ backend_port }}
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://{{ app_name }}-mysql:{{ mysql_port }}/{{ mysql_db }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ mysql_secret }}
+                  key: username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ mysql_secret }}
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: {{ backend_port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
